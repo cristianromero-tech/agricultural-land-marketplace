@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TierraViva | Lease Fertile Land by the Hectare</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            DEFAULT: '#1B4332',
+                            dark: '#122D21',
+                            light: '#2D6A4F',
+                        },
+                        sage: {
+                            DEFAULT: '#52796F',
+                            light: '#DDE7E4',
+                            soft: '#EEF3F1',
+                        },
+                        cream: {
+                            DEFAULT: '#F8F6F0',
+                            dark: '#EDE9DE',
+                        },
+                        terracotta: {
+                            DEFAULT: '#C86D51',
+                            dark: '#A8563D',
+                            light: '#F7EAE5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #F8F6F0;
+            color: #1B4332;
+        }
+        .page-section {
+            display: none;
+            animation: fadeSlide 0.3s ease-out forwards;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+            padding-top: 0.75rem;
+            padding-bottom: 1rem;
+        }
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+        }
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F8F6F0; }
+        ::-webkit-scrollbar-thumb { background: #B8CBC5; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52796F; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-sage selection:text-white">
+
+    <!-- ==================== HEADER / NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sage-light shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Logo -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-forest text-cream flex items-center justify-center shadow-sm group-hover:bg-terracota transition-colors">
+                        <i data-lucide="sprout" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl font-bold tracking-tight text-forest block leading-none">TierraViva</span>
+                        <span class="text-[11px] uppercase tracking-widest text-terracota font-semibold">Land Leasing Platform</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center space-x-1">
+                    <button onclick="navigateTo('home')" data-nav="home" class="nav-link px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-sage-light text-forest">Home</button>
+                    <button onclick="navigateTo('plots')" data-nav="plots" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-forest/75 hover:text-forest hover:bg-sage-soft">Available Plots</button>
+                    <button onclick="navigateTo('stories')" data-nav="stories" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-forest/75 hover:text-forest hover:bg-sage-soft">Success Stories</button>
+                    <button onclick="navigateTo('list')" data-nav="list" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-forest/75 hover:text-forest hover:bg-sage-soft">List Your Land</button>
+                    <button onclick="navigateTo('contact')" data-nav="contact" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-forest/75 hover:text-forest hover:bg-sage-soft">Guide & Contact</button>
+                </nav>
+
+                <!-- Action CTA & Mobile Toggle -->
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateTo('list')" class="hidden sm:inline-flex items-center gap-2 bg-terracota hover:bg-terracota-dark text-white px-4 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> List Your Land
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-forest hover:bg-sage-soft focus:outline-none" aria-label="Toggle menu">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cream border-b border-sage-light px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="navigateTo('home'); toggleMobileMenu();" data-nav-mobile="home" class="w-full text-left block px-4 py-3 rounded-xl text-base font-semibold text-forest bg-sage-light">Home</button>
+            <button onclick="navigateTo('plots'); toggleMobileMenu();" data-nav-mobile="plots" class="w-full text-left block px-4 py-3 rounded-xl text-base font-medium text-forest/80 hover:bg-sage-soft">Available Plots</button>
+            <button onclick="navigateTo('stories'); toggleMobileMenu();" data-nav-mobile="stories" class="w-full text-left block px-4 py-3 rounded-xl text-base font-medium text-forest/80 hover:bg-sage-soft">Success Stories</button>
+            <button onclick="navigateTo('list'); toggleMobileMenu();" data-nav-mobile="list" class="w-full text-left block px-4 py-3 rounded-xl text-base font-medium text-forest/80 hover:bg-sage-soft">List Your Land</button>
+            <button onclick="navigateTo('contact'); toggleMobileMenu();" data-nav-mobile="contact" class="w-full text-left block px-4 py-3 rounded-xl text-base font-medium text-forest/80 hover:bg-sage-soft">Guide & Contact</button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN SPA CONTENT ==================== -->
+    <main class="flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- 1. VIEW: HOME                                             -->
+        <!-- ========================================================= -->
+        <section id="page-home" class="page-section active">
+            <!-- Hero Section -->
+            <div class="relative bg-forest text-cream overflow-hidden">
+                <div class="absolute inset-0 opacity-25">
+                    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80" onerror="this.style.display='none'" alt="Lush green farmland" class="w-full h-full object-cover">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-r from-forest via-bosque/90 to-forest/55"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sage/30 text-sage-light text-xs font-semibold uppercase tracking-wider mb-6 border border-sage/40">
+                            <i data-lucide="leaf" class="w-3.5 h-3.5"></i> Verified Farmland · Flexible Terms
+                        </span>
+                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                            Lease Fertile Land by the Hectare for Your <span class="italic text-sage-light font-normal">Next Harvest</span>
+                        </h1>
+                        <p class="text-cream/85 text-lg leading-relaxed mb-8">
+                            Connect directly with verified rural landowners. Transparent contracts, soil-tested acreage, and reliable water access for sustainable agricultural projects.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button onclick="navigateTo('plots')" class="inline-flex items-center justify-center gap-2 bg-terracota hover:bg-terracota-dark text-white px-7 py-3.5 rounded-full font-semibold transition-all shadow-md hover:shadow-lg">
+                                <i data-lucide="search" class="w-5 h-5"></i> Browse Available Plots
+                            </button>
+                            <button onclick="navigateTo('list')" class="inline-flex items-center justify-center gap-2 bg-cream/10 hover:bg-cream/20 border border-cream/30 text-cream px-7 py-3.5 rounded-full font-semibold transition-all">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i> List Your Land
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Platform Stats -->
+            <div class="bg-white border-b border-sage-light">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-x divide-sage-light/60">
+                        <div>
+                            <p class="font-serif text-3xl sm:text-4xl font-bold text-forest">1,840+ ha</p>
+                            <p class="text-xs sm:text-sm text-sage font-medium mt-1">Hectares Leased</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-3xl sm:text-4xl font-bold text-forest">310+</p>
+                            <p class="text-xs sm:text-sm text-sage font-medium mt-1">Active Growers</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-3xl sm:text-4xl font-bold text-forest">24%</p>
+                            <p class="text-xs sm:text-sm text-sage font-medium mt-1">Avg. Yield ROI</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-3xl sm:text-4xl font-bold text-forest">148</p>
+                            <p class="text-xs sm:text-sm text-sage font-medium mt-1">Verified Farms</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works: 3-Step Guide -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Simple & Transparent</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest mt-1 mb-3">How TierraViva Works</h2>
+                    <p class="text-forest/70">From finding the right soil to signing your lease and harvesting, we guide every step.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="relative bg-white p-8 rounded-2xl border border-sage-light shadow-sm">
+                        <span class="text-4xl font-serif font-bold text-sage/40 absolute top-5 right-6">01</span>
+                        <div class="w-12 h-12 rounded-xl bg-sage-soft text-forest flex items-center justify-center mb-5">
+                            <i data-lucide="compass" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-forest mb-2">Explore Verified Plots</h3>
+                        <p class="text-sm text-forest/75 leading-relaxed">Filter available farmland by region, soil type, water source, and monthly price per hectare (USD).</p>
+                    </div>
+                    <div class="relative bg-white p-8 rounded-2xl border border-sage-light shadow-sm">
+                        <span class="text-4xl font-serif font-bold text-sage/40 absolute top-5 right-6">02</span>
+                        <div class="w-12 h-12 rounded-xl bg-terracota-light text-terracota-dark flex items-center justify-center mb-5">
+                            <i data-lucide="calculator" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-forest mb-2">Calculate & Visit</h3>
+                        <p class="text-sm text-forest/75 leading-relaxed">Use our interactive Lease Calculator to estimate costs by acreage and term length, then schedule a site & soil inspection.</p>
+                    </div>
+                    <div class="relative bg-white p-8 rounded-2xl border border-sage-light shadow-sm">
+                        <span class="text-4xl font-serif font-bold text-sage/40 absolute top-5 right-6">03</span>
+                        <div class="w-12 h-12 rounded-xl bg-sage-soft text-forest flex items-center justify-center mb-5">
+                            <i data-lucide="file-signature" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-forest mb-2">Sign & Start Planting</h3>
+                        <p class="text-sm text-forest/75 leading-relaxed">Finalize a legally protected rural lease with clear water rights, stewardship rules, and secure monthly payments.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Plots Preview -->
+            <div class="bg-cream-dark/70 border-y border-sage-light py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                        <div>
+                            <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Top Picks</span>
+                            <h2 class="font-serif text-3xl font-bold text-forest mt-1">Featured Plots Ready for Planting</h2>
+                        </div>
+                        <button onclick="navigateTo('plots')" class="inline-flex items-center gap-1.5 text-forest font-semibold hover:text-terracota transition-colors">
+                            View all plots <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="home-featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. VIEW: AVAILABLE PLOTS                                  -->
+        <!-- ========================================================= -->
+        <section id="page-plots" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                <div class="mb-8">
+                    <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Farmland Directory</span>
+                    <h1 class="font-serif text-4xl font-bold text-forest mt-1">Available Plots & Farms</h1>
+                    <p class="text-forest/70 mt-2 max-w-2xl">Search and filter rural land ready for short- or long-term agricultural leases. All prices are shown in USD per hectare per month.</p>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="bg-white p-5 rounded-2xl border border-sage-light shadow-sm mb-8 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-sage absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="filter-search" oninput="renderPlots()" placeholder="Search farm, crop, location..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                        </div>
+                        <select id="filter-region" onchange="renderPlots()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm text-forest">
+                            <option value="All">All Regions</option>
+                            <option value="Coffee Belt">Coffee Belt</option>
+                            <option value="Highland Valley">Highland Valley</option>
+                            <option value="Andean Foothills">Andean Foothills</option>
+                            <option value="River Plains">River Plains</option>
+                            <option value="Coastal Hills">Coastal Hills</option>
+                        </select>
+                        <select id="filter-soil" onchange="renderPlots()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm text-forest">
+                            <option value="All">All Soil / Crop Types</option>
+                            <option value="Volcanic Loam">Volcanic Loam (Coffee/Avocado)</option>
+                            <option value="Alluvial Rich">Alluvial Rich (Vegetables)</option>
+                            <option value="Clay Loam">Clay Loam (Cacao/Timber)</option>
+                            <option value="Sandy Loam">Sandy Loam (Citrus/Berries)</option>
+                        </select>
+                        <select id="filter-price" onchange="renderPlots()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm text-forest">
+                            <option value="All">Any Max Price / ha</option>
+                            <option value="120">Up to $120 / ha / mo</option>
+                            <option value="160">Up to $160 / ha / mo</option>
+                            <option value="200">Up to $200 / ha / mo</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-sage-soft text-xs">
+                        <span id="plots-count" class="text-sage font-medium"></span>
+                        <button onclick="resetPlotFilters()" class="text-terracota font-semibold hover:underline">Reset filters</button>
+                    </div>
+                </div>
+
+                <!-- Plots Grid -->
+                <div id="plots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamically rendered -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="plots-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-sage-light">
+                    <i data-lucide="search-x" class="w-12 h-12 text-sage/60 mx-auto mb-3"></i>
+                    <h3 class="font-serif text-xl font-bold text-forest">No matching plots found</h3>
+                    <p class="text-sm text-forest/65 mt-1">Try adjusting your region, soil type, or maximum price filter.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. VIEW: SUCCESS STORIES                                  -->
+        <!-- ========================================================= -->
+        <section id="page-stories" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                <div class="max-w-2xl mb-12">
+                    <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Real-World Impact</span>
+                    <h1 class="font-serif text-4xl font-bold text-forest mt-1">Success Stories</h1>
+                    <p class="text-forest/75 mt-2">See how landowners and agricultural entrepreneurs turned idle acreage into thriving, sustainable harvests through hectare-based leasing.</p>
+                </div>
+
+                <div id="stories-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Dynamically rendered -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. VIEW: LIST YOUR LAND                                   -->
+        <!-- ========================================================= -->
+        <section id="page-list" class="page-section">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                <div class="text-center mb-10">
+                    <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Free Listing</span>
+                    <h1 class="font-serif text-4xl font-bold text-forest mt-1">List Your Land</h1>
+                    <p class="text-forest/75 mt-2 max-w-xl mx-auto">Turn unused hectares into steady monthly income. Publish your plot below and it will appear immediately in the <strong>Available Plots</strong> catalog (saved locally in your browser).</p>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-sage-light shadow-sm overflow-hidden">
+                    <div class="bg-forest px-8 py-6 text-cream">
+                        <h2 class="font-serif text-2xl font-bold">Property Details</h2>
+                        <p class="text-cream/80 text-sm mt-1">Provide accurate details so growers can estimate lease costs accurately.</p>
+                    </div>
+                    <form id="list-land-form" onsubmit="handleListLandSubmit(event)" class="p-8 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Farm / Plot Name *</label>
+                                <input type="text" required name="name" placeholder="e.g. Oakridge Terrace" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Location (Town / Area) *</label>
+                                <input type="text" required name="location" placeholder="e.g. Salento, Quindío" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Region / Department *</label>
+                                <select name="region" required class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                                    <option value="Coffee Belt">Coffee Belt</option>
+                                    <option value="Highland Valley">Highland Valley</option>
+                                    <option value="Andean Foothills">Andean Foothills</option>
+                                    <option value="River Plains">River Plains</option>
+                                    <option value="Coastal Hills">Coastal Hills</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Total Hectares *</label>
+                                <input type="number" required min="1" step="0.5" name="hectares" placeholder="e.g. 12" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Price / ha / Month (USD) *</label>
+                                <input type="number" required min="40" step="5" name="price" placeholder="e.g. 135" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Soil Type *</label>
+                                <select name="soilType" required class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                                    <option value="Volcanic Loam">Volcanic Loam</option>
+                                    <option value="Alluvial Rich">Alluvial Rich</option>
+                                    <option value="Clay Loam">Clay Loam</option>
+                                    <option value="Sandy Loam">Sandy Loam</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Water Source *</label>
+                                <input type="text" required name="water" placeholder="e.g. Year-round creek & reservoir" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-forest mb-1.5">Ideal Crops *</label>
+                                <input type="text" required name="crops" placeholder="e.g. Hass Avocado, Coffee" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-forest mb-1.5">Description & Amenities *</label>
+                            <textarea name="description" required rows="3" placeholder="Describe topography, road access, storage barns, electricity, or organic certification history..." class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-terracota hover:bg-terracota-dark text-white font-semibold py-4 rounded-full transition-all shadow-md flex items-center justify-center gap-2">
+                            <i data-lucide="upload-cloud" class="w-5 h-5"></i> Publish Listing to Catalog
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. VIEW: GUIDE & CONTACT                                  -->
+        <!-- ========================================================= -->
+        <section id="page-contact" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <!-- FAQ Accordion -->
+                    <div class="lg:col-span-7">
+                        <span class="text-terracota font-semibold text-xs uppercase tracking-widest">Help Center</span>
+                        <h1 class="font-serif text-4xl font-bold text-forest mt-1 mb-6">Frequently Asked Questions</h1>
+                        <div class="space-y-3">
+                            <div class="faq-item bg-white rounded-2xl border border-sage-light px-6 py-4 cursor-pointer" onclick="toggleFaq(this)">
+                                <div class="flex justify-between items-center gap-4">
+                                    <h3 class="font-semibold text-forest">What is included in a TierraViva legal lease agreement?</h3>
+                                    <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-sage transition-transform shrink-0"></i>
+                                </div>
+                                <div class="faq-answer text-sm text-forest/75 leading-relaxed">
+                                    Every lease outlines exact hectare boundaries, duration (6 months to 10 years), payment schedule, soil stewardship rules, renewal options, and clear exit procedures to protect both landowner and grower.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white rounded-2xl border border-sage-light px-6 py-4 cursor-pointer" onclick="toggleFaq(this)">
+                                <div class="flex justify-between items-center gap-4">
+                                    <h3 class="font-semibold text-forest">How is soil testing handled before signing?</h3>
+                                    <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-sage transition-transform shrink-0"></i>
+                                </div>
+                                <div class="faq-answer text-sm text-forest/75 leading-relaxed">
+                                    We coordinate baseline lab soil analysis measuring pH, organic matter, nitrogen, phosphorus, potassium, and drainage before lease execution so growers can confidently match crops to land.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white rounded-2xl border border-sage-light px-6 py-4 cursor-pointer" onclick="toggleFaq(this)">
+                                <div class="flex justify-between items-center gap-4">
+                                    <h3 class="font-semibold text-forest">How are water rights protected?</h3>
+                                    <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-sage transition-transform shrink-0"></i>
+                                </div>
+                                <div class="faq-answer text-sm text-forest/75 leading-relaxed">
+                                    All listed water sources—springs, creeks, wells, or irrigation districts—are documented in the lease addendum with agreed usage allocations to prevent disputes during dry seasons.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white rounded-2xl border border-sage-light px-6 py-4 cursor-pointer" onclick="toggleFaq(this)">
+                                <div class="flex justify-between items-center gap-4">
+                                    <h3 class="font-semibold text-forest">Is crop and liability insurance available?</h3>
+                                    <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-sage transition-transform shrink-0"></i>
+                                </div>
+                                <div class="faq-answer text-sm text-forest/75 leading-relaxed">
+                                    Yes. Growers are encouraged to carry weather-indexed crop insurance and general liability coverage. TierraViva partners with rural insurers to offer simplified plans at competitive rates.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white rounded-2xl border border-sage-light px-6 py-4 cursor-pointer" onclick="toggleFaq(this)">
+                                <div class="flex justify-between items-center gap-4">
+                                    <h3 class="font-semibold text-forest">How does payment security work?</h3>
+                                    <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-sage transition-transform shrink-0"></i>
+                                </div>
+                                <div class="faq-answer text-sm text-forest/75 leading-relaxed">
+                                    Lease payments are processed via traceable bank transfers on a monthly, quarterly, or annual schedule, with automated receipts and optional escrow holding for initial deposits.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white p-8 rounded-3xl border border-sage-light shadow-sm">
+                            <h2 class="font-serif text-2xl font-bold text-forest mb-2">Get in Touch</h2>
+                            <p class="text-sm text-forest/70 mb-6">Questions about leasing, contracts, or listing a large estate? Send our team a message.</p>
+                            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-forest mb-1">Full Name *</label>
+                                    <input type="text" required placeholder="Your name" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-forest mb-1">Email Address *</label>
+                                    <input type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-forest mb-1">I am a...</label>
+                                    <select class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm">
+                                        <option>Grower looking to lease land</option>
+                                        <option>Landowner looking to list farmland</option>
+                                        <option>Agricultural investor / partner</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-forest mb-1">Message *</label>
+                                    <textarea required rows="4" placeholder="How can we help you?" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage-light focus:outline-none focus:border-forest text-sm resize-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-forest hover:bg-forest-dark text-cream font-semibold py-3.5 rounded-full transition-colors">
+                                    Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-forest-dark text-cream/85 border-t border-forest mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-cream/10">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-sage/30 text-sage-light flex items-center justify-center">
+                            <i data-lucide="sprout" class="w-4 h-4"></i>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-cream">TierraViva</span>
+                    </div>
+                    <p class="text-sm text-cream/70 leading-relaxed">Connecting landowners with sustainable growers through transparent, hectare-based rural land leases.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-cream text-sm uppercase tracking-wider mb-3">Navigation</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="navigateTo('home')" class="hover:text-sage-light transition-colors">Home</button></li>
+                        <li><button onclick="navigateTo('plots')" class="hover:text-sage-light transition-colors">Available Plots</button></li>
+                        <li><button onclick="navigateTo('stories')" class="hover:text-sage-light transition-colors">Success Stories</button></li>
+                        <li><button onclick="navigateTo('list')" class="hover:text-sage-light transition-colors">List Your Land</button></li>
+                        <li><button onclick="navigateTo('contact')" class="hover:text-sage-light transition-colors">Guide & Contact</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-cream text-sm uppercase tracking-wider mb-3">Contact</h4>
+                    <ul class="space-y-2 text-sm text-cream/75">
+                        <li>hello@tierraviva.ag</li>
+                        <li>+1 (555) 234-8910</li>
+                        <li>Mon – Fri · 8:00 AM – 6:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-6 text-center sm:text-left flex flex-col sm:flex-row justify-between text-xs text-cream/55 gap-2">
+                <p>&copy; 2026 TierraViva. All rights reserved.</p>
+                <p>Sustainable Agriculture · Pricing in USD per hectare/month</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== PLOT DETAIL & LEASE CALCULATOR MODAL ==================== -->
+    <div id="plot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-forest-dark/60 backdrop-blur-xs">
+        <div class="bg-cream rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-sage-light">
+            <div id="modal-plot-banner" class="relative h-48 sm:h-56 flex items-end p-6 text-cream">
+                <img id="modal-plot-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/40 to-transparent"></div>
+                <button onclick="closePlotModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-cream/95 hover:bg-white text-forest flex items-center justify-center shadow-md z-10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="relative z-10">
+                    <span id="modal-plot-region" class="inline-block bg-terracota text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full mb-1.5"></span>
+                    <h2 id="modal-plot-title" class="font-serif text-2xl sm:text-3xl font-bold"></h2>
+                    <p id="modal-plot-loc" class="text-sm text-cream/85 flex items-center gap-1.5 mt-0.5"></p>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <p id="modal-plot-desc" class="text-sm text-forest/80 leading-relaxed"></p>
+
+                <!-- Key Specs -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-white p-3 rounded-xl border border-sage-light">
+                        <span class="text-sage block">Available Area</span>
+                        <strong id="modal-plot-ha" class="text-sm text-forest"></strong>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-sage-light">
+                        <span class="text-sage block">Soil Type</span>
+                        <strong id="modal-plot-soil" class="text-sm text-forest"></strong>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-sage-light">
+                        <span class="text-sage block">Water Access</span>
+                        <strong id="modal-plot-water" class="text-sm text-forest"></strong>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-sage-light">
+                        <span class="text-sage block">Ideal Crops</span>
+                        <strong id="modal-plot-crops" class="text-sm text-forest"></strong>
+                    </div>
+                </div>
+
+                <!-- Interactive Lease Calculator -->
+                <div class="bg-sage-soft p-5 sm:p-6 rounded-2xl border border-sage-light">
+                    <h3 class="font-serif text-lg font-bold text-forest mb-4 flex items-center gap-2">
+                        <i data-lucide="calculator" class="w-5 h-5 text-terracota"></i> Interactive Lease Calculator
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-forest mb-1.5">
+                                <label for="calc-ha-slider">Hectares to Lease</label>
+                                <span id="calc-ha-label" class="text-terracota"></span>
+                            </div>
+                            <input type="range" id="calc-ha-slider" min="1" value="1" oninput="syncCalcFromSlider()" class="w-full accent-forest cursor-pointer">
+                            <input type="number" id="calc-ha-input" min="1" value="1" oninput="syncCalcFromInput()" class="mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-sage-light text-sm font-semibold text-forest">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-forest mb-1.5">
+                                <label for="calc-months-slider">Lease Duration</label>
+                                <span id="calc-months-label" class="text-terracota"></span>
+                            </div>
+                            <input type="range" id="calc-months-slider" min="6" max="120" step="6" value="24" oninput="syncMonthsFromSlider()" class="w-full accent-forest cursor-pointer">
+                            <input type="number" id="calc-months-input" min="6" max="120" value="24" oninput="syncMonthsFromInput()" class="mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-sage-light text-sm font-semibold text-forest">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-sage-light">
+                        <div>
+                            <span class="text-xs text-forest/70 block">Estimated Monthly Lease</span>
+                            <strong id="calc-monthly" class="font-serif text-xl font-bold text-forest">$0 / mo</strong>
+                        </div>
+                        <div class="sm:text-right">
+                            <span class="text-[11px] uppercase tracking-wider text-sage block">Estimated Total Contract</span>
+                            <strong id="calc-total" class="font-serif text-2xl sm:text-3xl font-bold text-terracota">$0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Lease Button -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                    <button onclick="closePlotModal()" class="px-6 py-3 rounded-full border border-sage-light text-forest font-semibold text-sm hover:bg-sage-soft transition-colors">
+                        Close
+                    </button>
+                    <button onclick="requestLease()" class="px-8 py-3 rounded-full bg-terracota hover:bg-terracota-dark text-white font-semibold text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i> Request Lease
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-forest text-cream px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+        <i data-lucide="check-circle" class="w-4 h-4 text-sage-light shrink-0"></i>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const DEFAULT_PLOTS = [
+            {
+                id: 1,
+                name: "Verdant Ridge Farm",
+                location: "Salento, Quindío",
+                region: "Coffee Belt",
+                hectares: 14,
+                price: 165,
+                soilType: "Volcanic Loam",
+                water: "Spring-fed creek & reservoir",
+                crops: "Hass Avocado, Specialty Coffee",
+                description: "Rolling volcanic hills at 1,750m elevation with rich organic matter and natural drainage. Includes paved road access, a curing shed, and 3-phase electricity.",
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 2,
+                name: "Sunnybrook Flats",
+                location: "Rionegro, Antioquia",
+                region: "Highland Valley",
+                hectares: 8,
+                price: 145,
+                soilType: "Alluvial Rich",
+                water: "Pressurized irrigation district",
+                crops: "Organic Vegetables, Herbs",
+                description: "Laser-leveled acreage ideal for greenhouse installations or open-field organic greens. Only 30 minutes from major regional produce hubs.",
+                image: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 3,
+                name: "Riverbend Cacao Estate",
+                location: "San Vicente, Santander",
+                region: "Andean Foothills",
+                hectares: 25,
+                price: 95,
+                soilType: "Clay Loam",
+                water: "Year-round river frontage",
+                crops: "Fine Aroma Cacao, Timber",
+                description: "Deep clay-loam soils with partial canopy shade, well suited for regenerative agroforestry systems pairing cacao with native timber.",
+                image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 4,
+                name: "Golden Harvest Plains",
+                location: "Palmira, Valle",
+                region: "River Plains",
+                hectares: 20,
+                price: 130,
+                soilType: "Sandy Loam",
+                water: "Deep well with solar pump",
+                crops: "Citrus, Pineapple, Melons",
+                description: "Fully fenced flat terrain ready for mechanized planting. Solar-powered pumping station keeps irrigation costs low year-round.",
+                image: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=800&q=80",
+                featured: false
+            },
+            {
+                id: 5,
+                name: "Mistwood Terrace",
+                location: "Fusagasugá, Cundinamarca",
+                region: "Highland Valley",
+                hectares: 6,
+                price: 185,
+                soilType: "Volcanic Loam",
+                water: "Mountain aqueduct & tank",
+                crops: "Berries, Cut Flowers",
+                description: "Cool microclimate with high solar hours and clean mountain water. Previously used for certified organic blackberries.",
+                image: "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80",
+                featured: false
+            },
+            {
+                id: 6,
+                name: "Coastal Breeze Grove",
+                location: "Minca Foothills",
+                region: "Coastal Hills",
+                hectares: 12,
+                price: 110,
+                soilType: "Sandy Loam",
+                water: "Seasonal creek & catchment",
+                crops: "Mangoes, Passionfruit, Coffee",
+                description: "Gentle slopes cooled by evening breezes, creating ideal conditions for tropical export fruits with minimal pest pressure.",
+                image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80",
+                featured: false
+            }
+        ];
+
+        const SUCCESS_STORIES = [
+            {
+                id: 1,
+                title: "Export-Grade Hass Avocado Orchard",
+                crop: "Hass Avocado",
+                hectares: "12 ha leased",
+                duration: "6-year lease",
+                growth: "+32% Yield ROI",
+                before: "Underutilized cattle pasture generating minimal annual income and suffering mild soil compaction.",
+                after: "Drip-irrigated Hass avocado orchard employing 16 local workers and exporting first-grade fruit by year 3.",
+                landownerQuote: "“I hadn't farmed the estate in years. TierraViva matched me with a disciplined growing team and now I earn reliable monthly income while the soil improves.”",
+                landownerName: "Arthur Jenkins, Landowner",
+                growerQuote: "“Securing a clear 6-year contract gave us the confidence to invest in solar drip irrigation and certification.”",
+                growerName: "Elena Morales, GreenPeak Growers",
+                image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                title: "High-Altitude Specialty Coffee Collective",
+                crop: "Specialty Coffee",
+                hectares: "5 ha leased",
+                duration: "5-year lease",
+                growth: "86.5 Cup Score",
+                before: "Overgrown hillside lot sitting idle for nearly a decade with no active water management.",
+                after: "Shade-grown Arabica coffee lot producing award-winning microlots sold directly to roasters.",
+                landownerQuote: "“Watching our family hillside come back to life as a thriving, eco-friendly coffee farm has been deeply rewarding.”",
+                landownerName: "Martha Reynolds, Landowner",
+                growerQuote: "“Pre-lease soil testing confirmed the volcanic richness we needed to hit specialty-grade quality on our first harvest.”",
+                growerName: "David Chen, RidgeLine Roasters",
+                image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                title: "Regenerative Organic Vegetable Hub",
+                crop: "Organic Greens",
+                hectares: "8 ha leased",
+                duration: "3-year lease",
+                growth: "4 Harvests / Year",
+                before: "Flat, unused acreage next to a regional highway with dormant irrigation lines.",
+                after: "High-output organic market garden supplying 22 urban restaurants and weekly farmers markets.",
+                landownerQuote: "“The lease structure is completely transparent and payments arrive like clockwork every month.”",
+                landownerName: "Carlos Mendez, Landowner",
+                growerQuote: "“Being able to lease 8 hectares instead of buying outright allowed us to launch with zero debt.”",
+                growerName: "Sophie Laurent, FreshRoot Farms",
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                title: "Fine Aroma Cacao Agroforestry",
+                crop: "Cacao & Timber",
+                hectares: "18 ha leased",
+                duration: "8-year lease",
+                growth: "1.5 tons / ha / yr",
+                before: "Degraded grazing land losing biodiversity and moisture every dry season.",
+                after: "Thriving cacao agroforestry canopy restoring wildlife corridors and doubling land valuation.",
+                landownerQuote: "“This lease restored our riverbanks and gave my family a long-term financial asset.”",
+                landownerName: "Samuel Ortiz, Landowner",
+                growerQuote: "“Long-term contracts through TierraViva make regenerative tree crops financially viable.”",
+                growerName: "Hannah Brooks, CacaoCraft Co-op",
+                image: "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        // Load from localStorage or default
+        let plots = JSON.parse(localStorage.getItem('tierraviva_en_plots')) || DEFAULT_PLOTS;
+        let activePlot = null;
+
+        const formatUSD = (n) => '$' + Number(n).toLocaleString('en-US');
+
+        // SPA Navigation
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                if (btn.dataset.nav === pageId) {
+                    btn.className = 'nav-link px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors bg-sage-light text-forest';
+                } else {
+                    btn.className = 'nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-forest/75 hover:text-forest hover:bg-sage-soft';
+                }
+            });
+
+            document.querySelectorAll('[data-nav-mobile]').forEach(btn => {
+                if (btn.dataset.navMobile === pageId) {
+                    btn.className = 'w-full text-left block px-4 py-3 rounded-xl text-base font-semibold text-forest bg-sage-light';
+                } else {
+                    btn.className = 'w-full text-left block px-4 py-3 rounded-xl text-base font-medium text-forest/80 hover:bg-sage-soft';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Plot Card Template
+        function createPlotCard(plot) {
+            return `
+                <article onclick="openPlotModal(${plot.id})" class="group cursor-pointer bg-white rounded-2xl border border-sage-light overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-sage-soft">
+                        <img src="${plot.image}" onerror="this.src='https://placehold.co/800x500/DDE7E4/1B4332?text=TierraViva'" alt="${plot.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 bg-forest/90 text-cream text-[11px] font-semibold px-2.5 py-1 rounded-full">${plot.region}</span>
+                        <span class="absolute top-3 right-3 bg-cream/95 text-forest text-[11px] font-bold px-2.5 py-1 rounded-full">${plot.hectares} ha</span>
+                    </div>
+                    <div class="p-5 flex flex-col flex-grow">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-terracota">${plot.soilType}</span>
+                        <h3 class="font-serif text-xl font-bold text-forest mt-0.5 leading-snug">${plot.name}</h3>
+                        <p class="text-xs text-sage font-medium mt-1 flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${plot.location}
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-sage-soft space-y-1.5 text-xs text-forest/75">
+                            <p class="flex items-center gap-1.5"><i data-lucide="droplets" class="w-3.5 h-3.5 text-sage"></i> ${plot.water}</p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="sprout" class="w-3.5 h-3.5 text-sage"></i> ${plot.crops}</p>
+                        </div>
+                        <div class="mt-auto pt-4 flex items-end justify-between">
+                            <div>
+                                <span class="text-xl font-bold text-forest">${formatUSD(plot.price)}</span>
+                                <span class="text-[11px] text-sage block">USD / ha / mo</span>
+                            </div>
+                            <span class="text-xs font-semibold text-terracota group-hover:underline">Calculate Lease →</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderFeaturedPlots() {
+            const featured = plots.filter(p => p.featured).slice(0, 3);
+            document.getElementById('home-featured-grid').innerHTML = featured.map(createPlotCard).join('');
+        }
+
+        function renderPlots() {
+            const query = document.getElementById('filter-search').value.toLowerCase().trim();
+            const region = document.getElementById('filter-region').value;
+            const soil = document.getElementById('filter-soil').value;
+            const maxPrice = document.getElementById('filter-price').value;
+
+            const filtered = plots.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(query) ||
+                                    p.location.toLowerCase().includes(query) ||
+                                    p.crops.toLowerCase().includes(query);
+                const matchRegion = region === 'All' || p.region === region;
+                const matchSoil = soil === 'All' || p.soilType === soil;
+                const matchPrice = maxPrice === 'All' || p.price <= Number(maxPrice);
+                return matchSearch && matchRegion && matchSoil && matchPrice;
+            });
+
+            document.getElementById('plots-count').textContent = `${filtered.length} plot${filtered.length === 1 ? '' : 's'} available`;
+            const grid = document.getElementById('plots-grid');
+            const empty = document.getElementById('plots-empty');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(createPlotCard).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function resetPlotFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-region').value = 'All';
+            document.getElementById('filter-soil').value = 'All';
+            document.getElementById('filter-price').value = 'All';
+            renderPlots();
+        }
+
+        // Render Success Stories
+        function renderStories() {
+            document.getElementById('stories-grid').innerHTML = SUCCESS_STORIES.map(s => `
+                <article class="bg-white rounded-3xl border border-sage-light overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${s.image}" onerror="this.src='https://placehold.co/800x500/DDE7E4/1B4332?text=Success+Story'" alt="${s.title}" class="w-full h-full object-cover">
+                        <span class="absolute top-4 left-4 bg-forest text-cream text-xs font-semibold px-3 py-1 rounded-full">${s.crop}</span>
+                    </div>
+                    <div class="p-6 sm:p-8 flex flex-col flex-grow space-y-5">
+                        <div>
+                            <h3 class="font-serif text-2xl font-bold text-forest">${s.title}</h3>
+                            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                                <span class="px-3 py-1 rounded-full bg-sage-soft text-forest">${s.hectares}</span>
+                                <span class="px-3 py-1 rounded-full bg-sage-soft text-forest">${s.duration}</span>
+                                <span class="px-3 py-1 rounded-full bg-terracota-light text-terracota-dark">${s.growth}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-cream p-3.5 rounded-xl border border-sage-light">
+                                <strong class="uppercase text-sage block mb-1">Before</strong>
+                                <p class="text-forest/80 leading-relaxed">${s.before}</p>
+                            </div>
+                            <div class="bg-sage-soft p-3.5 rounded-xl border border-sage-light">
+                                <strong class="uppercase text-forest block mb-1">After</strong>
+                                <p class="text-forest leading-relaxed font-medium">${s.after}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-xs italic text-forest/80 mt-auto pt-2 border-t border-sage-soft">
+                            <p>${s.landownerQuote} <strong class="not-italic text-forest block mt-0.5">— ${s.landownerName}</strong></p>
+                            <p>${s.growerQuote} <strong class="not-italic text-terracota-dark block mt-0.5">— ${s.growerName}</strong></p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Modal & Lease Calculator
+        function openPlotModal(id) {
+            activePlot = plots.find(p => p.id === id);
+            if (!activePlot) return;
+
+            document.getElementById('modal-plot-img').src = activePlot.image;
+            document.getElementById('modal-plot-region').textContent = activePlot.region;
+            document.getElementById('modal-plot-title').textContent = activePlot.name;
+            document.getElementById('modal-plot-loc').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4"></i> ${activePlot.location}`;
+            document.getElementById('modal-plot-desc').textContent = activePlot.description;
+            document.getElementById('modal-plot-ha').textContent = `${activePlot.hectares} ha`;
+            document.getElementById('modal-plot-soil').textContent = activePlot.soilType;
+            document.getElementById('modal-plot-water').textContent = activePlot.water;
+            document.getElementById('modal-plot-crops').textContent = activePlot.crops;
+
+            const haSlider = document.getElementById('calc-ha-slider');
+            const haInput = document.getElementById('calc-ha-input');
+            const initialHa = Math.min(2, activePlot.hectares);
+            haSlider.max = activePlot.hectares;
+            haInput.max = activePlot.hectares;
+            haSlider.value = initialHa;
+            haInput.value = initialHa;
+
+            document.getElementById('calc-months-slider').value = 24;
+            document.getElementById('calc-months-input').value = 24;
+            updateLeaseCalc();
+
+            const modal = document.getElementById('plot-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function syncCalcFromSlider() {
+            document.getElementById('calc-ha-input').value = document.getElementById('calc-ha-slider').value;
+            updateLeaseCalc();
+        }
+        function syncCalcFromInput() {
+            if (!activePlot) return;
+            let val = Number(document.getElementById('calc-ha-input').value) || 1;
+            if (val < 1) val = 1;
+            if (val > activePlot.hectares) val = activePlot.hectares;
+            document.getElementById('calc-ha-slider').value = val;
+            document.getElementById('calc-ha-input').value = val;
+            updateLeaseCalc();
+        }
+        function syncMonthsFromSlider() {
+            document.getElementById('calc-months-input').value = document.getElementById('calc-months-slider').value;
+            updateLeaseCalc();
+        }
+        function syncMonthsFromInput() {
+            let val = Number(document.getElementById('calc-months-input').value) || 6;
+            if (val < 6) val = 6;
+            if (val > 120) val = 120;
+            document.getElementById('calc-months-slider').value = val;
+            document.getElementById('calc-months-input').value = val;
+            updateLeaseCalc();
+        }
+
+        function updateLeaseCalc() {
+            if (!activePlot) return;
+            const ha = Number(document.getElementById('calc-ha-input').value) || 1;
+            const months = Number(document.getElementById('calc-months-input').value) || 6;
+            const monthly = ha * activePlot.price;
+            const total = monthly * months;
+
+            const years = (months / 12).toFixed(months % 12 === 0 ? 0 : 1);
+            document.getElementById('calc-ha-label').textContent = `${ha} ha selected`;
+            document.getElementById('calc-months-label').textContent = `${months} mo (${years} yr${years == 1 ? '' : 's'})`;
+            document.getElementById('calc-monthly').textContent = `${formatUSD(monthly)} / mo`;
+            document.getElementById('calc-total').textContent = formatUSD(total);
+        }
+
+        function closePlotModal() {
+            const modal = document.getElementById('plot-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function requestLease() {
+            if (!activePlot) return;
+            const ha = document.getElementById('calc-ha-input').value;
+            const months = document.getElementById('calc-months-input').value;
+            closePlotModal();
+            showToast(`Lease request sent for ${ha} ha at ${activePlot.name} (${months} mo)!`);
+        }
+
+        // List Your Land Form
+        function handleListLandSubmit(e) {
+            e.preventDefault();
+            const f = e.target;
+            const newPlot = {
+                id: Date.now(),
+                name: f.name.value.trim(),
+                location: f.location.value.trim(),
+                region: f.region.value,
+                hectares: Number(f.hectares.value),
+                price: Number(f.price.value),
+                soilType: f.soilType.value,
+                water: f.water.value.trim(),
+                crops: f.crops.value.trim(),
+                description: f.description.value.trim(),
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+                featured: false
+            };
+
+            plots.unshift(newPlot);
+            localStorage.setItem('tierraviva_en_plots', JSON.stringify(plots));
+            f.reset();
+            renderPlots();
+            showToast(`"${newPlot.name}" is now live in Available Plots!`);
+            navigateTo('plots');
+        }
+
+        // FAQ Accordion
+        function toggleFaq(el) {
+            el.classList.toggle('open');
+        }
+
+        // Contact Form
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Thank you! Our team will respond within 24 hours.');
+        }
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3800);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedPlots();
+            renderPlots();
+            renderStories();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
